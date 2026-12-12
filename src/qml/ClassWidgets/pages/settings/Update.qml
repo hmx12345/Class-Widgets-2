@@ -311,8 +311,8 @@ FluentPage {
                     icon.name: "ic_fluent_arrow_reset_20_regular"
                     enabled: !Configs.isKeyLocked("network.releases_url")
                     onClicked: {
-                        urlField.text = "https://classwidgets.rinlit.cn/2/releases.json/"
-                        Configs.set("network.releases_url", "https://classwidgets.rinlit.cn/2/releases.json/")
+                        urlField.text = "https://raw.githubusercontent.com/hmx12345/Class-Widgets-2/main/releases.json"
+                        Configs.set("network.releases_url", "https://raw.githubusercontent.com/hmx12345/Class-Widgets-2/main/releases.json")
                     }
 
                     ToolTip {

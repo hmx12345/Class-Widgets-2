@@ -1,5 +1,8 @@
-import multiprocessing
 import os
+# 必须放在所有其他 import 之前，开启 JIT
+os.environ["PYTHON_JIT"] = "1"
+
+import multiprocessing
 import sys
 import time
 

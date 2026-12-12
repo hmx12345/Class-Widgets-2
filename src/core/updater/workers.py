@@ -8,7 +8,7 @@ from src.core.updater.downloader import UpdateDownloader
 from src.core.updater.updater import WindowsUpdater
 
 # UPDATE_URL = "http://localhost:8080/releases.json"
-UPDATE_URL = "https://classwidgets.rinlit.cn/2/releases.json"
+UPDATE_URL = "https://raw.githubusercontent.com/hmx12345/Class-Widgets-2/main/releases.json"
 
 
 class CheckUpdateWorker(QThread):
