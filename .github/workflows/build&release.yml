@@ -444,3 +444,55 @@ jobs:
           curl -u "${{ secrets.ONEDRIVE_USER }}:${{ secrets.ONEDRIVE_PASS }}" \
             -T "dist/ClassWidgets-2-macOS-ARM64.dmg" \
             "https://app.koofr.net/dav/1Drv/Class-Widgets/${ENCODED_VERSION}/ClassWidgets-2-macOS-ARM64.dmg"
+
+      - name: ⬇️ Checkout default branch for release index
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: release-index
+
+      - name: 📝 Update releases.json
+        working-directory: release-index
+        env:
+          CW_VERSION: ${{ steps.version.outputs.version }}
+          CW_VERSION_TAG: ${{ steps.version.outputs.version_tag }}
+          CW_PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import quote
+
+          path = Path("releases.json")
+          if path.exists():
+              data = json.loads(path.read_text(encoding="utf-8"))
+          else:
+              data = {
+                  "release": {"version": "", "url": {"windows": ""}},
+                  "alpha": {"version": "", "url": {"windows": ""}},
+              }
+
+          channel = "alpha" if os.environ["CW_PRERELEASE"] == "true" else "release"
+          version = os.environ["CW_VERSION"]
+          tag = quote(os.environ["CW_VERSION_TAG"], safe="")
+          data[channel]["version"] = version
+          data[channel]["url"]["windows"] = (
+              "https://github.com/hmx12345/Class-Widgets-2/releases/download/"
+              f"{tag}/ClassWidgets-2-Windows.zip"
+          )
+
+          path.write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update release index for ${{ steps.version.outputs.version_tag }}"
+            git push origin "HEAD:${{ github.event.repository.default_branch }}"
+          fi
