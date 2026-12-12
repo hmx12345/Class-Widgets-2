@@ -307,6 +307,8 @@ jobs:
           git tag "${{ steps.version.outputs.version_tag }}"
 
       - name: 📜 Generate CHANGELOG.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git cliff --latest --tag "${{ steps.version.outputs.version_tag }}" --config .git-cliff.toml > CHANGELOG.md
 
